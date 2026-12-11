@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía Interactiva — Escalation, Incident & Ops Engineer</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b31;
+      --panel-2: #192440;
+      --text: #eef2ff;
+      --muted: #9fb0d6;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --border: rgba(148, 163, 184, 0.18);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(129, 140, 248, 0.12), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.2px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-weight: 600;
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    nav button {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: 0.18s ease;
+    }
+
+    nav button:hover,
+    nav button.active {
+      color: var(--text);
+      background: var(--panel);
+      border-color: var(--border);
+    }
+
+    main {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(129, 140, 248, 0.1));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 3vw, 2.1rem);
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      max-width: 820px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat .val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--accent);
+    }
+
+    section.tab-panel {
+      display: none;
+    }
+
+    section.tab-panel.active {
+      display: block;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .chip.active,
+    .chip:hover {
+      background: var(--accent);
+      color: #06101d;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(129, 140, 248, 0.18);
+      color: #c7d2fe;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .card li {
+      margin-bottom: 4px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .checklist-item:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .checklist-item input {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--ok);
+      cursor: pointer;
+    }
+
+    .checklist-item.done .item-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .item-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .progress-bar-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      transition: width 0.25s ease;
+    }
+
+    .sim-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    select,
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06101d;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .output-box {
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+      color: #dbeafe;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    footer {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <span>NetOps Escalation &amp; RCA Guide</span>
+        <span class="badge">24/7 Operations</span>
+      </div>
+      <nav aria-label="Secciones de la guía">
+        <button class="active" data-tab="responsibilities">Responsabilidades</button>
+        <button data-tab="domains">Dominios Técnicos</button>
+        <button data-tab="checklist">Checklist de Preparación</button>
+        <button data-tab="playbook">Playbook &amp; Generador</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Guía Interactiva del Rol: Escalation, Incident &amp; Ops Engineer</h1>
+      <p>
+        Mapa operativo para dominar incidentes escalados, cambios bajo CAB, gestión de problemas y RCA,
+        liderazgo en puentes de Major Incident, escalamiento a OEMs/carriers, runbooks, tuning de alertas
+        y automatización en entornos WAN, LAN/WLAN, DC/Core, DDI y Security/SASE.
+      </p>
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="label">Responsabilidades Clave</div>
+          <div class="val">10 Pilares</div>
+        </div>
+        <div class="stat">
+          <div class="label">Dominios del Pool</div>
+          <div class="val">5 Áreas Core</div>
+        </div>
+        <div class="stat">
+          <div class="label">Cobertura Operativa</div>
+          <div class="val">24/7 Multi-Turno</div>
+        </div>
+        <div class="stat">
+          <div class="label">Preparación Completada</div>
+          <div class="val" id="heroProgressText">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: RESPONSABILIDADES -->
+    <section id="responsibilities" class="tab-panel active">
+      <div class="section-head">
+        <h2>10 Responsabilidades Clave y Cómo Ejecutarlas</h2>
+        <div class="filters" id="respFilters">
+          <button class="chip active" data-filter="all">Todas</button>
+          <button class="chip" data-filter="incident">Incidentes &amp; MI</button>
+          <button class="chip" data-filter="change">CAB &amp; RCA</button>
+          <button class="chip" data-filter="ops">Monitoring &amp; Auto</button>
+          <button class="chip" data-filter="enablement">NOC &amp; Vendors</button>
+        </div>
+      </div>
+      <div class="cards-grid" id="respGrid"></div>
+    </section>
+
+    <!-- TAB 2: DOMINIOS TÉCNICOS -->
+    <section id="domains" class="tab-panel">
+      <div class="section-head">
+        <h2>Dominios de Infraestructura del Pool Operativo</h2>
+        <span style="color: var(--muted); font-size: 0.88rem;">
+          Cada ingeniero aporta profundidad en su especialidad y colabora con el pool en el resto.
+        </span>
+      </div>
+      <div class="cards-grid" id="domainsGrid"></div>
+    </section>
+
+    <!-- TAB 3: CHECKLIST -->
+    <section id="checklist" class="tab-panel">
+      <div class="section-head">
+        <h2>Checklist Interactivo de Preparación (Entrevista y Arranque)</h2>
+        <button class="btn-secondary" id="resetChecklistBtn">Reiniciar progreso</button>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressBarFill"></div>
+      </div>
+      <div id="checklistContainer"></div>
+    </section>
+
+    <!-- TAB 4: PLAYBOOK & GENERADOR -->
+    <section id="playbook" class="tab-panel">
+      <div class="section-head">
+        <h2>Generador de Estructura RCA / Resumen de Escalación</h2>
+      </div>
+      <div class="sim-box">
+        <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+          <div>
+            <label style="display:block; font-size:0.82rem; color:var(--muted); margin-bottom:6px;">
+              Dominio afectado
+            </label>
+            <select id="simDomain">
+              <option value="WAN">WAN (BGP / SD-WAN / Carriers)</option>
+              <option value="LAN/WLAN">LAN / WLAN (Switching / 802.1X / Controllers)</option>
+              <option value="DC/Core">DC / Core (Fabric / Spine-Leaf / VXLAN / Compute)</option>
+              <option value="DDI">DDI (DNS / DHCP / IPAM)</option>
+              <option value="Security/SASE">Security / SASE (ZTNA / SWG / IPsec / Firewall)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:0.82rem; color:var(--muted); margin-bottom:6px;">
+              Severidad / Escenario
+            </label>
+            <select id="simScenario">
+              <option value="Major Incident (P1) con puente activo y carrier">Major Incident (P1) + Carrier</option>
+              <option value="Cambio CAB con rollback ejecutado">Cambio CAB + Rollback</option>
+              <option value="Problema recurrente (Problem Management &amp; RCA)">Problema Recurrente + RCA</option>
+              <option value="Alerta ruidosa y automatización preventiva">Alerta Ruidosa + Automatización</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:0.82rem; color:var(--muted); margin-bottom:6px;">
+            Contexto breve o síntoma principal (opcional)
+          </label>
+          <input
+            type="text"
+            id="simContext"
+            placeholder="Ej.: Pérdida intermitente de túneles o latencia en enlaces regionales tras ventana de mantenimiento"
+          />
+        </div>
+
+        <div class="row-actions">
+          <button class="btn-primary" id="generateBtn">Generar plantilla estructurada</button>
+          <button class="btn-secondary" id="copyBtn">Copiar salida</button>
+        </div>
+
+        <div class="output-box" id="simOutput">Selecciona un dominio y escenario y haz clic en "Generar plantilla estructurada".</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Guía interactiva para GitHub Pages — Estructura alineada con el perfil del rol.</span>
+    <span id="copyStatus"></span>
+  </footer>
+
+  <script>
+    const responsibilities = [
+      {
+        title: "Diagnóstico y restauración de incidentes escalados",
+        cat: "incident",
+        tag: "WAN · LAN/WLAN · DC · DDI",
+        desc: "Resolver fallas complejas que superan el nivel inicial de soporte, aislando causa probable y restaurando el servicio con criterio de disponibilidad.",
+        bullets: [
+          "Separar plano de control, plano de datos y plano de gestión.",
+          "Correlacionar telemetría, logs, capturas y cambios recientes.",
+          "Priorizar restauración segura antes de profundizar en el detalle forense."
+        ]
+      },
+      {
+        title: "Ejecución de cambios aprobados bajo CAB con rollback",
+        cat: "change",
+        tag: "Change Management",
+        desc: "Implementar cambios en producción siguiendo ventanas aprobadas, pre-checks, criterios de éxito y plan de reversión probado.",
+        bullets: [
+          "Validar estado base y respaldos antes de tocar producción.",
+          "Definir umbrales claros de rollback (tiempo y métricas).",
+          "Documentar post-checks y cierre formal del cambio."
+        ]
+      },
+      {
+        title: "Gestión de problemas y RCA con equipos de plataforma",
+        cat: "change",
+        tag: "Problem Mgmt & RCA",
+        desc: "Identificar incidentes recurrentes o tendencias anómalas, liderar el análisis de causa raíz y empujar soluciones permanentes.",
+        bullets: [
+          "Reconstruir cronología exacta (detección, escalamiento, mitigación, restauración).",
+          "Evitar culpar personas; enfocarse en fallos de diseño, proceso o configuración.",
+          "Asignar acciones correctivas y preventivas (CAPA) con dueños y fechas."
+        ]
+      },
+      {
+        title: "Escalamiento y gestión de OEMs y carriers",
+        cat: "enablement",
+        tag: "Vendor & Carrier Mgmt",
+        desc: "Abrir casos técnicos de alta severidad, exigir datos duros y dar seguimiento hasta el cierre definitivo con proveedores y operadores.",
+        bullets: [
+          "Entregar paquetes de evidencia completos desde el primer escalamiento.",
+          "Presionar por actualizaciones técnicas concretas y cumplimiento de SLA.",
+          "Validar la resolución en producción antes de aceptar el cierre del ticket."
+        ]
+      },
+      {
+        title: "Liderazgo técnico en puentes de Major Incident",
+        cat: "incident",
+        tag: "Major Incident",
+        desc: "Guiar la investigación técnica durante incidentes críticos sin perder foco en comunicación clara, hipótesis y próximos pasos.",
+        bullets: [
+          "Asignar líneas de investigación paralelas para reducir MTTR.",
+          "Mantener actualizaciones concisas de impacto, hipótesis y ETA.",
+          "Evitar cambios no coordinados o pruebas a ciegas en el puente."
+        ]
+      },
+      {
+        title: "Troubleshooting de conectividad Security / SASE",
+        cat: "incident",
+        tag: "Security / SASE",
+        desc: "Diagnosticar flujos de acceso remoto, políticas, túneles y pasarelas de seguridad en los casos asignados al track especialista.",
+        bullets: [
+          "Verificar autenticación, postura de cliente, ruteo y políticas aplicadas.",
+          "Revisar inspección TLS/SWG, NAT y asimetría de rutas.",
+          "Coordinar con equipos de seguridad cuando haya bloqueo por política."
+        ]
+      },
+      {
+        title: "Redacción de runbooks y transferencia a NOC",
+        cat: "enablement",
+        tag: "Knowledge Transfer",
+        desc: "Convertir diagnósticos repetibles en guías claras para que el NOC resuelva más casos en el primer nivel.",
+        bullets: [
+          "Incluir síntomas, comandos/verificaciones seguros y criterios de escalamiento.",
+          "Añadir notas explícitas de qué NO hacer en producción.",
+          "Actualizar runbooks tras cada incidente o cambio relevante."
+        ]
+      },
+      {
+        title: "Detección de alertas ruidosas y mejora de monitoreo",
+        cat: "ops",
+        tag: "Observability Tuning",
+        desc: "Reducir fatiga de alertas eliminando falsos positivos y ajustando umbrales o dependencias junto a los equipos de plataforma.",
+        bullets: [
+          "Detectar alertas duplicadas o sin acción operativa clara.",
+          "Correlacionar alertas hijas con fallos raíz (ej. enlace caído vs. múltiples servicios).",
+          "Alinear severidad de alertas con el impacto real de negocio."
+        ]
+      },
+      {
+        title: "Automatización operativa (scripts, playbooks, APIs)",
+        cat: "ops",
+        tag: "Automation & Tooling",
+        desc: "Automatizar tareas repetitivas de diagnóstico, recolección de evidencia y validaciones operativas mediante scripts, playbooks y APIs.",
+        bullets: [
+          "Priorizar automatizaciones de recolección de datos y chequeos de salud.",
+          "Aplicar modo dry-run / validación antes de acciones con impacto.",
+          "Versionar y documentar el código para que el equipo pueda mantenerlo."
+        ]
+      },
+      {
+        title: "Coaching a analistas del NOC sobre calidad de escalamiento",
+        cat: "enablement",
+        tag: "NOC Coaching",
+        desc: "Elevar la calidad de los tickets escalados mediante retroalimentación constructiva y estándares mínimos de diagnóstico previo.",
+        bullets: [
+          "Definir qué evidencias mínimas ayudan a acelerar el triage.",
+          "Dar feedback cercano y práctico en incidentes reales.",
+          "Fortalecer la colaboración entre NOC y escalamiento especializado."
+        ]
+      }
+    ];
+
+    const domains = [
+      {
+        name: "WAN",
+        tag: "Conectividad de Sitio a Sitio / Edge",
+        focus: "Enlaces dedicados, transporte de carriers, ruteo dinámico, calidad de enlace y failover entre sedes o nubes."
+      },
+      {
+        name: "LAN / WLAN",
+        tag: "Acceso y Campus",
+        focus: "Conmutación de acceso/distribución, segmentación, STP/LACP, controladores inalámbricos, roaming y autenticación de red."
+      },
+      {
+        name: "DC / Core",
+        tag: "Núcleo y Centro de Datos",
+        focus: "Arquitecturas core y data center, alta disponibilidad, overlays/fabric, tablas de ruteo/MAC y baja latencia."
+      },
+      {
+        name: "DDI",
+        tag: "DNS · DHCP · IPAM",
+        focus: "Resolución de nombres, latencia o fallos DNS, agotamiento/scopes DHCP y consistencia del direccionamiento IP."
+      },
+      {
+        name: "Security / SASE",
+        tag: "Acceso Seguro y Perímetro",
+        focus: "Túneles seguros, gateways web/cloud, políticas de acceso, inspección de tráfico y conectividad remota."
+      }
+    ];
+
+    const checklistItems = [
+      {
+        title: "Preparar 2–3 ejemplos reales de incidentes complejos resueltos",
+        sub: "Incluye síntoma inicial, cómo aislaste la causa, mitigación rápida y lección aprendida."
+      },
+      {
+        title: "Tener claro tu flujo bajo CAB y estrategia de rollback",
+        sub: "Explica cómo reduces riesgo en cambios de producción y cuándo decides revertir."
+      },
+      {
+        title: "Estructurar un RCA sin culpas y con acciones medibles",
+        sub: "Diferencia síntoma, causa raíz técnica y causa sistémica/de proceso."
+      },
+      {
+        title: "Preparar casos de escalamiento firme y efectivo con carriers/OEMs",
+        sub: "Muestra cómo exiges diagnósticos profundos y evitas ciclos infinitos de 'no es nuestro problema'."
+      },
+      {
+        title: "Revisar cómo lideras un puente de Major Incident bajo presión",
+        sub: "Estructura, claridad de comunicación, división de tareas y control del ruido."
+      },
+      {
+        title: "Documentar ejemplos de runbooks, tuning de alertas o automatización",
+        sub: "Destaca impacto medible: menos escalamientos vacíos, menos ruido o menor tiempo de diagnóstico."
+      },
+      {
+        title: "Alinear tu mensaje sobre cobertura 24/7 y trabajo en pool",
+        sub: "Resalta colaboración entre turnos, transferencia limpia y fortaleza en tus dominios clave."
+      }
+    ];
+
+    // Render responsabilidades
+    const respGrid = document.getElementById("respGrid");
+    const respFilters = document.getElementById("respFilters");
+
+    function renderResponsibilities(filter = "all") {
+      const filtered = filter === "all"
+        ? responsibilities
+        : responsibilities.filter(r => r.cat === filter);
+
+      respGrid.innerHTML = filtered.map(r => `
+        <article class="card">
+          <div class="card-top">
+            <h3>${r.title}</h3>
+            <span class="tag">${r.tag}</span>
+          </div>
+          <p>${r.desc}</p>
+          <ul>
+            ${r.bullets.map(b => `<li>${b}</li>`).join("")}
+          </ul>
+        </article>
+      `).join("");
+    }
+
+    respFilters.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      respFilters.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderResponsibilities(btn.dataset.filter);
+    });
+
+    // Render dominios
+    const domainsGrid = document.getElementById("domainsGrid");
+    domainsGrid.innerHTML = domains.map(d => `
+      <article class="card">
+        <div class="card-top">
+          <h3>${d.name}</h3>
+          <span class="tag">${d.tag}</span>
+        </div>
+        <p>${d.focus}</p>
+      </article>
+    `).join("");
+
+    // Checklist persistente en localStorage
+    const STORAGE_KEY = "netops_role_guide_checklist_v1";
+    const checklistContainer = document.getElementById("checklistContainer");
+    const progressBarFill = document.getElementById("progressBarFill");
+    const heroProgressText = document.getElementById("heroProgressText");
+    const resetChecklistBtn = document.getElementById("resetChecklistBtn");
+
+    let savedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    function updateProgress() {
+      const doneCount = savedState.filter(Boolean).length;
+      const pct = Math.round((doneCount / checklistItems.length) * 100);
+      progressBarFill.style.width = `${pct}%`;
+      heroProgressText.textContent = `${pct}%`;
+    }
+
+    function renderChecklist() {
+      checklistContainer.innerHTML = checklistItems.map((item, idx) => {
+        const checked = Boolean(savedState[idx]);
+        return `
+          <label class="checklist-item ${checked ? "done" : ""}">
+            <input type="checkbox" data-idx="${idx}" ${checked ? "checked" : ""} />
+            <div>
+              <div class="item-title">${item.title}</div>
+              <div class="item-sub">${item.sub}</div>
+            </div>
+          </label>
+        `;
+      }).join("");
+      updateProgress();
+    }
+
+    checklistContainer.addEventListener("change", (e) => {
+      if (e.target.matches('input[type="checkbox"]')) {
+        const idx = Number(e.target.dataset.idx);
+        savedState[idx] = e.target.checked;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState));
+        renderChecklist();
+      }
+    });
+
+    resetChecklistBtn.addEventListener("click", () => {
+      savedState = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderChecklist();
+    });
+
+    // Navegación por pestañas
+    const navButtons = document.querySelectorAll("nav button");
+    const tabPanels = document.querySelectorAll("section.tab-panel");
+
+    navButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        navButtons.forEach(b => b.classList.remove("active"));
+        tabPanels.forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Generador estructurado
+    const simDomain = document.getElementById("simDomain");
+    const simScenario = document.getElementById("simScenario");
+    const simContext = document.getElementById("simContext");
+    const simOutput = document.getElementById("simOutput");
+    const generateBtn = document.getElementById("generateBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const copyStatus = document.getElementById("copyStatus");
+
+    generateBtn.addEventListener("click", () => {
+      const domain = simDomain.value;
+      const scenario = simScenario.value;
+      const ctx = simContext.value.trim() || "Evento operativo en entorno productivo bajo cobertura 24/7.";
+
+      const template = [
+        `=== ESCENARIO: ${scenario} ===`,
+        `DOMINIO: ${domain}`,
+        `CONTEXTO: ${ctx}`,
+        ``,
+        `1. TRIAGE Y CONTENCIÓN INMEDIATA`,
+        `- Validar alcance del impacto, servicios afectados y métricas clave antes de intervenir.`,
+        `- Aislar si el origen apunta a ${domain}, dependencia externa/carrier o cambio reciente.`,
+        `- Aplicar mitigación segura o activar rollback si se trata de una ventana CAB.`,
+        ``,
+        `2. COORDINACIÓN, ESCALAMIENTO Y COMUNICACIÓN`,
+        `- Mantener actualizaciones concisas (estado actual, hipótesis activa, impacto y próximos pasos).`,
+        `- Si aplica, escalar al OEM o carrier con evidencias técnicas y exigir trazabilidad de SLA.`,
+        ``,
+        `3. ROOT CAUSE ANALYSIS (RCA) Y MEJORA CONTINUA`,
+        `- Causa raíz técnica: [Completar hallazgo verificado].`,
+        `- Factor de proceso / observabilidad: [Completar si faltó alerta, runbook o validación previa].`,
+        `- Acciones preventivas: actualizar runbook para NOC, afinar alertas ruidosas y automatizar chequeos.`
+      ].join("\n");
+
+      simOutput.textContent = template;
+      copyStatus.textContent = "";
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(simOutput.textContent);
+        copyStatus.textContent = "Copiado al portapapeles.";
+      } catch {
+        copyStatus.textContent = "Selecciona y copia el texto manualmente.";
+      }
+    });
+
+    renderResponsibilities();
+    renderChecklist();
+  </script>
+</body>
+</html>
